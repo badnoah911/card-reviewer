@@ -732,7 +732,7 @@ window._TMapSecurityConfig = {
     .eb-wrap { padding: 16px; }
     .eb-stat { gap: 18px; }
   }
-﻿  /* ---------- 云同步状态栏 ---------- */
+  /* ---------- 云同步状态栏 ---------- */
   .cloud-bar {
     display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
     max-width: 720px; margin: 14px auto 0; padding: 8px 14px;
@@ -776,7 +776,7 @@ window._TMapSecurityConfig = {
   @keyframes cloudPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.82); } }
   @media (max-width: 640px) {
     .cloud-bar { gap: 8px; padding: 8px 10px; border-radius: 14px; }
-    .cloud-msg { flex-basis: 100%; text-align: center; }
+    .cloud-msg { flex: 1 1 180px; text-align: center; }
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition-duration: .01ms !important; animation-duration: .01ms !important; }
@@ -6524,7 +6524,7 @@ document.getElementById('batchDelBtn').onclick = function () {
   renderLibrary();
 };
 document.getElementById('restoreBtn').onclick = function () { restoreBuiltin(); };
-﻿/* ---------- 云服务同步（WorkBuddy Cloud Service） ---------- */
+/* ---------- 云服务同步（WorkBuddy Cloud Service） ---------- */
 const CLOUD_PUBLIC_CONFIG = Object.freeze({
   resourceId: 'wbcs_URFmv7RWfHpK4WJK9ZnMIF',
   endpoint: 'https://card-reviewer.app.workbuddy.host',
@@ -6744,17 +6744,17 @@ function renderCloudBar() {
     if (!msg) msg = '网络异常，当前更改已保存在本机，联网后会自动重试。';
     actions = cloudActionBtn('retry', '重试');
     if (cloudSession) actions += cloudActionBtn('logout', '退出登录');
-    else actions += cloudActionBtn('login', '使用 WorkBuddy 登录', true);
+    else if (cloudClient) actions += cloudActionBtn('login', '使用 WorkBuddy 登录', true);
   } else if (cloudState === 'no_table') {
     if (!msg) msg = '云端数据表尚未初始化，当前更改已保存在本机、尚未同步云端。';
     actions = cloudActionBtn('retry', '重试');
     if (cloudSession) actions += cloudActionBtn('logout', '退出登录');
-    else actions += cloudActionBtn('login', '使用 WorkBuddy 登录', true);
+    else if (cloudClient) actions += cloudActionBtn('login', '使用 WorkBuddy 登录', true);
   } else if (cloudState === 'error') {
     if (!msg) msg = '云端同步异常，当前更改已保存在本机。';
     actions = cloudActionBtn('retry', '重试');
     if (cloudSession) actions += cloudActionBtn('logout', '退出登录');
-    else actions += cloudActionBtn('login', '使用 WorkBuddy 登录', true);
+    else if (cloudClient) actions += cloudActionBtn('login', '使用 WorkBuddy 登录', true);
   }
   if (bar) {
     bar.setAttribute('data-state', cloudState);
@@ -6933,7 +6933,7 @@ function cloudRetry() {
 async function cloudSignIn() {
   if (!cloudClient) {
     cloudStartWhenSdk();
-    if (!cloudClient) return;
+    if (!cloudClient) { cloudSetState(cloudState === 'offline' ? 'offline' : 'boot', '云端 SDK 尚未加载完成，请稍候或点击重试。'); return; }
   }
   if (location.protocol !== 'https:') {
     cloudSetState('signed_out', '当前是本地文件或非 HTTPS 页面，无法完成云端登录；本机数据仍会保存，请在线上 HTTPS 地址使用云同步。');
